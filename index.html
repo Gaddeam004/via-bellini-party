@@ -224,7 +224,8 @@ function render(){
   g.view(c.d);
 }
 function loseView(c,g){
-  ui(g.c,`${top_()}<main><div class="mid"><p style="font-size:21px">${c.msg}</p><h2>${names(c.ids)} ${c.ids.length>1?'perdono':'perde'}</h2><p>+1 punto della vergogna 💩</p>
+  if(!c.ids.length)return ui(g.c,`${top_()}<main><div class="mid pop"><div class="big">😇</div><h2>Nessuno perde</h2><p style="font-size:21px">${c.msg}</p></div></main><footer><button class="btn" data-a="done">Avanti</button><button class="btn s" data-a="fin">Classifica finale</button></footer>`,{done:nextGame,fin:finale});
+  ui(g.c,`${top_()}<main><div class="mid"><p style="font-size:21px">${c.msg}</p>${c.ids.length>4?`<h2>Perdono in ${c.ids.length}</h2><p><b>${c.ids.map(nm).join(', ')}</b></p>`:`<h2>${names(c.ids)} ${c.ids.length>1?'perdono':'perde'}</h2>`}<p>+1 punto della vergogna 💩</p>
   ${c.open?`<div class="card pop"><p>Penitenza${c.ids.length>1?' per tutti i perdenti':''}</p><h3 style="margin-top:10px;font-size:27px">${c.pen}</h3></div>`:`<button class="card" data-a="open" style="color:inherit;font:inherit"><span class="big">🃏</span><h3>Pesca la penitenza</h3></button>`}</div></main>
   <footer>${c.open?`<div class="row"><button class="btn" data-a="done">Fatta ✅</button><button class="btn w" data-a="ref">Mi rifiuto (+1 💩)</button></div>`:`<button class="btn" data-a="open">Pesca</button>`}<button class="btn s" data-a="fin">Classifica finale</button></footer>`,
   {open(){c.open=true;sfx.ok();render()},done:nextGame,ref(){c.ids.forEach(i=>S.players[i].s++);toast('Codardia registrata');nextGame()},fin:finale});
@@ -263,7 +264,7 @@ const ranking=()=>{const l=S.players.map(p=>({...p})).sort((a,b)=>b.s-a.s);
 function finale(){
   if(S.players.length<3)return home();
   S.view='final';S.cur=null;const l=ranking(),zero=!l[0].s;if(!zero)sfx.win();
-  ui('#ff9ecb',`<main><h1 style="font-size:clamp(40px,12vw,64px);padding-top:6px">${zero?'Ancora nessuna vergogna':'Classifica della vergogna'}</h1>
+  ui('#ff9ecb',`<main><h3 style="padding-top:6px">Via Bellini Party 💣</h3><h1 style="font-size:clamp(40px,12vw,64px)">${zero?'Ancora nessuna vergogna':'Classifica della vergogna'}</h1>
   <p>${zero?'Nessuno ha perso. Tornate a giocare.':'In cima il peggiore della serata.'}</p>
   ${l.map((p,i)=>`<div class="li" style="${!i&&!zero?'background:var(--ink);color:#fff':''}"><em>${i+1}</em><div><b>${esc(p.n)}</b>${zero?'':`<small>${p.t}</small>`}</div><em>${p.s} 💩</em></div>`).join('')}</main>
   <footer>${zero?'':'<button class="btn" data-a="sh">Condividi 📣</button>'}<div class="row"><button class="btn w" data-a="home">Gioca ancora</button>${zero?'':'<button class="btn w" data-a="zero">Azzera</button>'}</div></footer>`,
@@ -390,9 +391,10 @@ view(d){
   }
 }};
 
+/* ==NUOVI== */
 /* ================= AVVIO ================= */
 /* dopo una ricarica le fasi a tempo ripartono dall'inizio del turno */
-if(S.cur&&S.cur.d&&S.cur.d.run){const d=S.cur.d;d.run=0;if(S.cur.g==='bomba')d.q='read';else{d.q='ready';if(d.sc)d.sc[d.i]=0}}
+if(S.cur&&S.cur.d&&S.cur.d.run){const d=S.cur.d;d.run=0;if(G[S.cur.g]&&G[S.cur.g].riprendi)G[S.cur.g].riprendi(d);else if(S.cur.g==='bomba')d.q='read';else{d.q='ready';if(d.sc)d.sc[d.i]=0}}
 /* il gesto "indietro" non deve far uscire dalla partita */
 try{history.pushState(1,'');addEventListener('popstate',()=>{history.pushState(1,'');if(S.view==='game')common.quit();else if(S.view==='final')home()})}catch(e){}
 render();
