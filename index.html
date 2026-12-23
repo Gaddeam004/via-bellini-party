@@ -493,6 +493,29 @@ view(d){
   ui(this.c,`${top_()}<main><div class="mid"><p>Tocca a</p><h2>${nm(me)}</h2><div class="big ${d.n?'shake':''}" style="font-size:min(34vw,20vh);animation-duration:${(1.5-p*1.25).toFixed(2)}s">🚽</div><h3>${d.n} ${d.n===1?'sciacquone':'sciacquoni'} finora</h3><p>${p<.25?'Gorgoglia appena.':p<.5?'Qualcosa risale. Non chiedete cosa.':p<.75?'L’acqua è marrone e ha un’opinione.':'Il tubo sta recitando il rosario.'}<br>Esplode di sicuro entro il numero ${d.M}.</p></div></main><footer><button class="btn" data-a="t" ${d.k>2?'disabled':''}>Tira lo sciacquone (${d.k}/3)</button><button class="btn w" data-a="ps" ${d.k?'':'disabled'}>Passa a ${nm(d.pl[(d.i+1)%d.pl.length])}</button></footer>`,
   {t(){d.k++;d.n++;if(d.n>=d.x){boom();return lose([me],`Allo sciacquone numero ${d.n} è esploso tutto. Tre piani di merda, letteralmente.`)}tone(500,.5,'sawtooth',.12,0,70);vib(60);render()},ps(){d.i++;d.k=0;render()}});
 }};
+/* --- Equilibrista: fisico --- */
+G.equi={n:'Equilibrista ubriaco',e:'🦩',c:'#ffc857',r:'Su una gamba, braccio teso, telefono piatto sul palmo.<br>Più resisti, meno può inclinarsi. Chi cade prima perde.',
+start(){return{pl:chi(Math.min(4,S.players.length),'equi'),i:0,r:[],q:'ready'}},
+view(d){
+  const c=this.c,me=d.pl[d.i],f=x=>(x/1000).toFixed(1);
+  if(d.q==='ready'){
+    const go=s=>{d.q='run';d.run=1;this.sens=s;render()};
+    return ui(c,`${top_()}<main><div class="mid"><p>Sfidante ${d.i+1} di ${d.pl.length}</p><h2>${nm(me)}</h2><div class="big">🦩</div><p>Stai sopra un divano o un tappeto, lontano da spigoli e bicchieri. Gli altri insultano, ma <b>non toccano</b>.</p></div></main><footer><button class="btn" data-a="s">Sono in equilibrio</button><button class="btn w" data-a="t">Senza sensori: giudica il gruppo</button></footer>`,
+    {async s(){let ok=true;try{const D=window.DeviceOrientationEvent;if(!D)ok=false;else if(D.requestPermission)ok=(await D.requestPermission())==='granted'}catch(e){ok=false}
+      if(S.cur&&S.cur.d===d&&d.q==='ready'){if(!ok)toast('Sensori non disponibili: giudica il gruppo');go(ok)}},t(){go(false)}});
+  }
+  if(d.q==='run'){
+    ui(c,`${top_()}<main><div class="mid"><div class="big" id="n" style="font-weight:900;font-size:110px;font-variant-numeric:tabular-nums"></div><div id="b" style="position:relative;width:180px;height:180px;border:3px solid var(--ink);border-radius:50%;background:#fff"><i id="o" style="position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--ink)"></i></div><p id="m">Telefono piatto sul palmo, una gamba su</p></div></main><footer><button class="btn w" data-a="k" id="k" disabled>È caduto!</button></footer>`,{k(){fine()}});
+    let t0=0,tilt=0,seen=false,fin=false;const fine=()=>{if(!t0||fin)return;fin=true;d.r[d.i]=Math.min(45000,Date.now()-t0);d.run=0;d.i++;d.q=d.i<d.pl.length?'ready':'end';sfx.no();vib(400);if(d.i<d.pl.length)toast(`${S.players[me].n}: ${f(d.r[d.i-1])} secondi`);render()};
+    if(this.sens)on(window,'deviceorientation',e=>{if(e.beta==null)return;seen=true;const r=Math.PI/180;tilt=Math.acos(Math.max(-1,Math.min(1,Math.cos(e.beta*r)*Math.cos(e.gamma*r))))/r;
+      $('#o').style.transform=`translate(${Math.max(-70,Math.min(70,e.gamma*2.5))}px,${Math.max(-70,Math.min(70,e.beta*2.5))}px)`});
+    conto($('#n'),()=>{t0=Date.now();sfx.go();$('#k').disabled=false;if(!seen)$('#m').textContent='Il gruppo preme appena mette giù il piede';
+      every(()=>{const t=Date.now()-t0,lim=Math.max(7,28-t/1800);$('#n').textContent=f(t);if(seen)$('#m').textContent=`Inclinazione massima: ${Math.round(lim)}°`;if(t>=45000||(seen&&tilt>lim))fine()},80)});
+    return;
+  }
+  const l=d.pl.map((p,i)=>({p,t:d.r[i]})).sort((a,b)=>b.t-a.t),w=l[l.length-1].t;
+  ui(c,`${top_()}<main><h2>Il circo è finito</h2>${l.map((r,i)=>`<div class="li"><em>${i+1}</em><div><b>${nm(r.p)}</b></div><em>${f(r.t)} s</em></div>`).join('')}</main><footer><button class="btn" data-a="n">Punisci il peggiore</button></footer>`,{n(){lose(l.filter(r=>r.t===w).map(r=>r.p),`Caduta dopo ${f(w)} secondi. L’etilometro ringrazia.`)}});
+}};
 /* ==NUOVI== */
 /* ================= AVVIO ================= */
 /* dopo una ricarica le fasi a tempo ripartono dall'inizio del turno */
