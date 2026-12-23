@@ -452,6 +452,21 @@ view(d){
   }else if(d.q==='show')ui(c,`${top_()}<main><div class="card"><p>Era partito tutto da</p><h3>${d.t}</h3></div>${d.r.map((r,i)=>`<p style="text-align:center"><b>${nm(d.pl[i])}</b> ${r.s?'ha disegnato':'ci ha visto'}</p>${r.s?this.svg(r.s):`<div class="card"><h3>${esc(r.w)}</h3></div>`}`).join('')}<p style="text-align:center">Fine del museo degli orrori.</p></main><footer><button class="btn" data-a="v">Di chi è la colpa?</button></footer>`,{v(){d.q='vote';render()}});
   else pick(c,'Chi ha rovinato tutto?','Al 3 indicate il colpevole.',v=>lose([v],`Era “${d.t}”. Il gruppo ha trovato il colpevole.`));
 }};
+/* --- Guerra di scale: squadre --- */
+G.scale={n:'Scala A contro Scala B',e:'⚔️',c:'#ff8fa3',r:'Due squadre, telefono sul tavolo, un campione a testa.<br>Martella la tua metà: chi vince 2 manche umilia l’altra scala.',
+start(){const l=shuf(S.players.map((_,i)=>i)),h=Math.ceil(l.length/2);return{a:l.slice(0,h),b:l.slice(h),m:0,p:[0,0],q:'ready'}},
+view(d){
+  const c=this.c,A=d.a[d.m%d.a.length],B=d.b[d.m%d.b.length];
+  if(d.q==='ready')return ui(c,`${top_()}<main><div class="mid"><p>Manche ${d.m+1}. Risultato: ${d.p[0]} a ${d.p[1]}</p><div class="card" style="background:#7cc4ff"><p>Scala A: ${d.a.map(nm).join(', ')}</p><h2>${nm(A)}</h2></div><h3>contro</h3><div class="card" style="background:#ffe14a"><p>Scala B: ${d.b.map(nm).join(', ')}</p><h2>${nm(B)}</h2></div><p>Uno di fronte all’altro, telefono in mezzo, un dito solo.</p></div></main><footer><button class="btn" data-a="go">Pronti a menare</button></footer>`,{go(){d.q='run';d.run=1;render()}});
+  const z=(k,n,col,r)=>`<div data-z="${k}" style="flex:1 1 0;min-height:0;background:${col};border:3px solid var(--ink);border-radius:26px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;touch-action:none;${r?'transform:rotate(180deg)':''}"><div style="pointer-events:none"><h2>${n}</h2><h3 class="st">Aspetta…</h3></div></div>`;
+  ui(c,`${top_()}<main style="gap:6px">${z(0,nm(A),'#7cc4ff',1)}${z(1,nm(B),'#ffe14a',0)}</main>`);
+  const Z=[...document.querySelectorAll('[data-z]')],T=[...document.querySelectorAll('.st')];let pos=0,via=false,fin=false;
+  const fine=w=>{if(fin)return;fin=true;d.p[w]++;sfx.win();vib([100,60,300]);T[w].textContent='Vince la manche!';T[1-w].textContent='Che pippa';
+    later(()=>{d.run=0;d.m++;d.q='ready';if(d.p[w]<2)return render();const L=w?d.a:d.b;lose(L,`La Scala ${w?'B':'A'} vince ${d.p[w]} a ${d.p[1-w]}. La Scala ${w?'A':'B'} pulisce i cessi di tutto il palazzo.`)},1500)};
+  Z.forEach((e,k)=>{on(e,'touchmove',x=>x.preventDefault(),{passive:false});on(e,'pointerdown',x=>{x.preventDefault();if(!via||fin)return;pos+=k?-1:1;tone(k?300:420,.04,'square',.08);
+    Z[0].style.flexGrow=1+pos*.045;Z[1].style.flexGrow=1-pos*.045;if(Math.abs(pos)>=18)fine(pos>0?0:1)})});
+  let n=3;const cd=()=>{if(n){T.forEach(t=>t.textContent=n);sfx.cd();n--;later(cd,800)}else{via=true;sfx.go();T.forEach(t=>t.textContent='MARTELLA!');later(()=>fine(pos===0?rnd(2):pos>0?0:1),20000)}};cd();
+}};
 /* ==NUOVI== */
 /* ================= AVVIO ================= */
 /* dopo una ricarica le fasi a tempo ripartono dall'inizio del turno */
