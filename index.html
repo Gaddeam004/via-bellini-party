@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Serata Caos: il party game che rovina le amicizie</title>
+<meta name="description" content="Un telefono, i tuoi amici, zero dignità. Si gioca subito: niente app, niente login.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Serata Caos 💣">
+<meta property="og:description" content="Un telefono, i tuoi amici, zero dignità. Si gioca subito: niente app, niente login.">
+<meta property="og:url" content="https://gaddeam004.github.io/serata-caos/">
+<meta property="og:image" content="https://gaddeam004.github.io/serata-caos/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffe14a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💣</text></svg>">
+<style>
+:root{--bg:#ffe14a;--ink:#141414;color-scheme:light}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+body{position:fixed;inset:0;color:var(--ink);font:600 19px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-text-size-adjust:100%;transition:background .2s}
+#app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:auto;
+ padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;margin-bottom:8px}
+header button{min-height:48px;min-width:48px;padding:0 16px;border:0;border-radius:24px;background:rgba(0,0,0,.13);font:inherit;font-weight:800;color:inherit}
+header span{font-weight:800;font-size:16px}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.mid{margin:auto 0;display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center;width:100%}
+footer{flex:none;padding-top:12px;display:flex;flex-direction:column;gap:10px}
+h1{font-weight:900;font-size:clamp(46px,15vw,82px);line-height:.9;letter-spacing:-.045em}
+h2{font-weight:900;font-size:clamp(32px,9.5vw,50px);line-height:1.02;letter-spacing:-.03em;overflow-wrap:anywhere}
+h3{font-weight:900;font-size:24px;line-height:1.1}
+.big{font-size:88px;line-height:1}
+.btn{display:block;width:100%;min-height:66px;padding:12px 18px;border:3px solid var(--ink);border-radius:20px;background:var(--ink);color:#fff;font:900 23px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.btn:active,.g:active,.pl:active{transform:scale(.97)}
+.btn.w{background:#fff;color:var(--ink)}
+.btn.s{min-height:52px;font-size:18px;background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.3}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.card{background:#fff;border:3px solid var(--ink);border-radius:24px;padding:22px 18px;width:100%;text-align:center;box-shadow:0 7px 0 var(--ink)}
+.card h2+p,.card p+h2{margin-top:8px}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g{border:3px solid var(--ink);border-radius:20px;padding:14px 12px;min-height:112px;text-align:left;color:var(--ink);font:900 19px/1.08 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.g i{font-style:normal;font-size:34px;line-height:1}
+.pls{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.pl{min-height:62px;padding:8px;border:3px solid var(--ink);border-radius:18px;background:#fff;color:var(--ink);font:900 20px/1.1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+.pl.on{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:3px solid var(--ink);border-radius:26px;background:#fff;color:var(--ink);min-height:48px;padding:4px 14px;font:800 18px/1 system-ui,sans-serif}
+input{width:100%;min-height:62px;border:3px solid var(--ink);border-radius:20px;padding:0 18px;font:800 22px system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text;outline:0}
+input:focus{box-shadow:0 0 0 4px rgba(0,0,0,.2)}
+.hold{flex:1;min-height:250px;width:100%;border:3px dashed var(--ink);border-radius:28px;background:#fff;color:var(--ink);padding:16px;font:900 28px/1.1 system-ui,sans-serif;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow-wrap:anywhere}
+.hold *{pointer-events:none}
+.stop{flex:1;width:100%;border:3px solid var(--ink);border-radius:32px;background:#fff;color:var(--ink);touch-action:none;font:900 58px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.li{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;text-align:left;width:100%}
+.li b{font-size:21px;font-weight:900;overflow-wrap:anywhere}.li div{flex:1;min-width:0}.li small{display:block;font-size:15px}.li em{font:900 25px/1 system-ui;white-space:nowrap}
+.shake{animation:sh .28s infinite}
+@keyframes sh{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) scale(1.07)}}
+.pop{animation:pop .3s cubic-bezier(.2,1.7,.5,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.modal .card{max-width:420px;display:flex;flex-direction:column;gap:12px}
+#toast{position:fixed;left:16px;right:16px;bottom:40px;margin:auto;max-width:420px;background:var(--ink);color:#fff;border-radius:18px;padding:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+#toast.on{opacity:1}
+@media(orientation:landscape) and (max-height:520px){#app{max-width:none}.big{font-size:52px}.stop{font-size:44px}.hold{min-height:120px}.games,.pls{grid-template-columns:repeat(4,1fr)}.fr .btn{min-height:52px}}
+@media(prefers-reduced-motion:reduce){.shake,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+/* ================= CONTENUTI ================= */
+const PAROLE={
+'Cibo':['Carbonara','Kebab','Tiramisù','Sushi','Nutella','Ananas sulla pizza','Arancino','Gelato','Parmigiana','Patatine fritte','Lasagna','Mozzarella'],
+'Luoghi':['Discoteca','Autogrill','Palestra','IKEA','Aeroporto','Spiaggia','Biblioteca','Pronto soccorso','Campeggio','Sauna','Ascensore','Cimitero','Terme','Luna park'],
+'Oggetti':['Spazzolino','Monopattino','Ombrello','Bidet','Materasso','Aspirapolvere','Caricatore','Deodorante','Specchio','Carta igienica','Telecomando','Preservativo'],
+'Situazioni':['Primo appuntamento','Matrimonio','Esame orale','Doposbronza','Colloquio di lavoro','Trasloco','Pranzo di Natale','Multa','Laurea','Addio al celibato','Capodanno','Ex che ti scrive'],
+'Persone':['Suocera','Buttafuori','Influencer','Dentista','Coinquilino','Babbo Natale','Prete','Bagnino','Idraulico','Personal trainer','Tassista','Vicino di casa'],
+'Animali':['Piccione','Zanzara','Pinguino','Gatto','Medusa','Bradipo','Cinghiale','Pappagallo','Squalo','Criceto']};
+const PROB=['finire in un gruppo WhatsApp sbagliato e restarci','scrivere all’ex entro mezzanotte','sposarsi per sbaglio a Las Vegas','piangere guardando una pubblicità','farsi cacciare da un matrimonio','diventare famoso per un motivo imbarazzante','dimenticare il compleanno di sua madre','addormentarsi in discoteca','mentire sul curriculum e ottenere il posto','spendere lo stipendio in un weekend','mettersi con l’ex di un amico','finire in un reality trash','farsi truffare da un principe nigeriano','mandare uno screenshot alla persona dello screenshot','presentarsi in ritardo al proprio funerale','sopravvivere un’ora in un’apocalisse zombie','litigare con un cameriere e avere torto','innamorarsi di qualcuno visto in treno','fingersi malato per non uscire','avere un profilo social segreto','diventare milionario e sparire','farsi un tatuaggio di cui pentirsi in 24 ore','parlare da solo in pubblico','rubare un asciugamano dall’hotel','ridere a un funerale','dare un nome alla propria auto','diventare il genitore più imbarazzante','perdere il telefono stasera','stalkerare qualcuno fino al 2014','mangiare cibo caduto a terra dopo dieci secondi','dire “arrivo” ed essere ancora sotto la doccia','fare amicizia con uno sconosciuto nel bagno di un locale','fondare una setta','venire arrestato per una stupidaggine','avere una cotta per un prof','scoppiare a ridere nel momento meno adatto','googlare i propri sintomi e scrivere il testamento','tornare a casa con le scarpe di qualcun altro','credere a un oroscopo e cambiare vita','ghostare qualcuno e poi incontrarlo','diventare vegano per conquistare qualcuno','ordinare cibo dopo aver già cenato','rovinare una sorpresa','provarci con la persona sbagliata a una festa','fare un vocale di sette minuti','finire i soldi in vacanza al secondo giorno','sparire a metà serata senza salutare','avere la cronologia più imbarazzante','perdere una gara contro un bambino','farsi lasciare per messaggio','comprare una cosa inutile alle 3 di notte','tenere il broncio per un gioco da tavolo','vincere alla lotteria e perdere il biglietto','dire “ti amo” troppo presto','baciare qualcuno in questa stanza','tradire il gruppo per una pizza gratis'];
+const BOMBA=['Scuse per non andare a un appuntamento','Cose da non dire al primo appuntamento','Cose che trovi sotto il sedile di un’auto','Motivi per bloccare qualcuno','Cose da non fare a un funerale','Nomi terribili per un figlio','Cose che dice sempre tua madre','Cose che non presteresti mai','Rumori imbarazzanti','Cose da non gridare in aereo','Modi per rovinare un matrimonio','Cose che trovi nel frigo di uno studente','Messaggi da non mandare al capo','Regali di Natale orrendi','Cose da non fare in ascensore','Scuse per arrivare in ritardo','Cose che si fanno solo da ubriachi','Soprannomi da dare a un ex','Cose appiccicose','Motivi stupidi per litigare in coppia','Cose che puzzano','Cose che fai quando sei solo in casa','Frasi da film romantico scadente','Cose da non cercare su Google','Gusti di gelato disgustosi','Cose da non dire a un poliziotto','Parti del corpo poco sexy','Modi per dire “sono ubriaco”','Cose che trovi in borsa a una nonna','Frasi da palestrato','Cose da non fare davanti ai suoceri','Superpoteri completamente inutili','Cose che ti fanno sentire vecchio a 22 anni','Bugie che dicono tutti','Cose che non vuoi trovare nel letto','Frasi tipiche da vocale delle 3 di notte','Cose che costano troppo','Nomi per una rock band scarsa','Cose che fai fingendo di lavorare','Modi per farsi cacciare da un locale','Cose che un gatto pensa di te','Cose da non mettere sulla pizza','Motivi per lasciare qualcuno dopo un giorno','Cose che si perdono in vacanza','Cose da non leccare','Frasi che dice ogni coinquilino','Peggiori superfici su cui dormire','Cose che scriveresti in una bio da incontri orrenda','Lavori che dureresti un’ora','Cose da non portare in spiaggia'];
+const FRONTE={
+'Film e serie':['Titanic','Harry Potter','Shrek','Il Signore degli Anelli','Squid Game','Star Wars','Joker','Spider-Man','Il Re Leone','Stranger Things','La Casa di Carta','Breaking Bad','Frozen','Matrix','Jurassic Park','Fantozzi','Barbie','Peaky Blinders','Avatar','Gomorra'],
+'Famosi':['Cristiano Ronaldo','Taylor Swift','Papa Francesco','Gianni Morandi','Barbara D’Urso','Maria De Filippi','Alberto Angela','Lionel Messi','Tiziano Ferro','Bruno Barbieri','Valentino Rossi','Gerry Scotti','Jannik Sinner','Shakira','Elon Musk','Napoleone','Cleopatra','Michael Jackson','Leonardo da Vinci','Antonella Clerici'],
+'Animali':['Pinguino','Gorilla','Struzzo','Granchio','Canguro','Medusa','Lumaca','Tacchino','Bradipo','Cobra','Mucca','Scorpione','Delfino','T-Rex','Piccione','Fenicottero','Riccio','Maiale','Zanzara','Koala'],
+'Azioni':['Farsi la ceretta','Parcheggiare male','Fare la valigia','Pescare','Ballare la salsa','Montare un mobile IKEA','Cambiare un pannolino','Farsi un selfie','Lavarsi i denti','Vomitare','Fare yoga','Partorire','Fare la fila alle poste','Camminare sui Lego','Fare surf','Rubare un’auto','Stirare','Scappare da una vespa','Fare il DJ','Mangiare spaghetti'],
+'Cose a caso':['Carta igienica','Bidet','Monopattino','Spritz','Lavatrice','Moka','Parrucchino','Tostapane','Fuochi d’artificio','Semaforo','Gonfiabile','Vuvuzela','Pannolino','Perizoma','Ciabatte','Trapano','Karaoke','Manette','Drone','Citofono']};
+const PENIT=['Parla in terza persona fino al prossimo round.','Fai 10 squat contando in un’altra lingua.','Imita qualcuno del gruppo finché non indovinano chi è.','Fatti fare una foto orrenda: il gruppo sceglie la posa.','Leggi ad alta voce l’ultimo messaggio che hai mandato.','Canta il ritornello di una canzone scelta dal gruppo.','Racconta la tua peggior figuraccia. I dettagli sono obbligatori.','Fai un complimento sincero a tutti, senza ridere.','Balla 20 secondi senza musica. Il gruppo ti fissa in silenzio.','Mostra l’ultima foto della galleria.','Parla solo sussurrando fino al prossimo round.','Fai una dichiarazione d’amore a un oggetto della stanza.','Bevi un bel sorso di quello che hai. Vale anche l’acqua.','Fai il verso di tre animali: gli altri devono indovinarli.','Rispondi con la verità a una domanda del gruppo.','Tieni un plank finché qualcuno non dice “pietà”. Massimo 40 secondi.','Cammina come una top model per tutta la stanza, andata e ritorno.','Mostra la tua cronologia di ricerca più recente. O fai 15 squat.','Il gruppo ti dà un soprannome: vale fino a fine serata.','Fai il telecronista di quello che succede per 30 secondi.','Manda un vocale a un parente dicendogli che gli vuoi bene.','Sostieni per 30 secondi che la Terra è piatta. Con convinzione.','Bacia la mano a chi sta alla tua destra, come un cavaliere.','Scambia un capo o un accessorio con chi vuoi fino al prossimo round.','Fai una televendita dell’oggetto più vicino a te.','Porta da bere a chi te lo chiede fino al prossimo round.','Confessa una cotta imbarazzante. Anche delle medie.','Guarda negli occhi una persona a scelta del gruppo per 30 secondi. Chi ride perde.','Rivela la cosa più stupida per cui hai speso soldi.','Fai la tua miglior risata malvagia. Il gruppo dà un voto; sotto il 6 la rifai.','Recita un messaggio qualunque della tua chat come fosse una tragedia.','Rispondi “sì, padrone” a tutti fino al prossimo round.','Improvvisa un rap su chi sta alla tua sinistra.','Metti uno stato con scritto “Ho perso” oppure prendi un’altra penitenza.','Descrivi il tuo ultimo appuntamento in tre parole.','Fai il giro della stanza saltellando su un piede solo.','Di’ l’alfabeto al contrario. Tre errori e bevi un sorso, anche d’acqua.','Massaggia le spalle a chi sta alla tua destra per 30 secondi, se vuole.','Racconta una barzelletta. Se non ride nessuno, ne racconti un’altra.','Stai senza telefono fino al prossimo round. Consegnalo.'];
+const TITOLI=['Disastro umano certificato','Vergogna di famiglia','Caso clinico','Errore di fabbrica','Peso morto del gruppo','Imbarazzo ambulante','Delusione ricorrente','Figurante non pagato','Talento sprecato, anzi mai avuto','Mediocre con orgoglio','Simpatico, ma solo da lontano','Presente, purtroppo','Quasi una persona normale','Vigliacco ben nascosto'];
+const VINC='Il meno peggio. Non montarti la testa';
+
+/* ================= STATO ================= */
+const KEY='serata-caos-1', $=s=>document.querySelector(s), app=$('#app');
+const fresh=()=>({v:1,players:[],used:{},turns:{},bag:[],caos:false,round:0,cur:null,view:'home',mute:false});
+let S=fresh();
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.players))S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nm=i=>esc(S.players[i].n);
+const names=a=>a.map(nm).join(' e ');
+/* pesca una carta mai uscita; quando finiscono, rimescola */
+function draw(key,arr){
+  let u=S.used[key]||[],free=arr.map((_,i)=>i).filter(i=>!u.includes(i));
+  if(!free.length){u=[];free=arr.map((_,i)=>i)}
+  const i=free[rnd(free.length)];S.used[key]=u.concat(i);return arr[i];
+}
+const flat=o=>Object.entries(o).flatMap(([c,l])=>l.map(w=>[c,w]));
+const PAR=flat(PAROLE),FRO=flat(FRONTE);
+/* sceglie chi ha giocato meno a quel gioco */
+function chi(k,key){
+  const t=S.turns[key]=S.turns[key]||{};
+  const l=shuf(S.players.map((_,i)=>i)).sort((a,b)=>(t[S.players[a].n]||0)-(t[S.players[b].n]||0)).slice(0,k);
+  l.forEach(i=>t[S.players[i].n]=(t[S.players[i].n]||0)+1);return l;
+}
+
+/* ================= AUDIO, VIBRAZIONE, SCHERMO ================= */
+let AC=null,lock=null;
+function unlock(){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}
+  wake();
+}
+async function wake(){
+  if(lock||!navigator.wakeLock||document.visibilityState!=='visible')return;
+  lock=1;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}catch(e){lock=null}
+}
+addEventListener('pointerdown',unlock,true);addEventListener('click',unlock,true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+function tone(f,t=.12,type='square',v=.16,at=0,to){
+  if(!AC||S.mute)return;
+  try{const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,n);
+  if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);
+  g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+t)}catch(e){}
+}
+function boom(){
+  if(!AC||S.mute)return;
+  try{const len=AC.sampleRate*1.4,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+  const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;g.gain.value=.95;
+  s.buffer=b;s.connect(f).connect(g).connect(AC.destination);s.start();tone(140,1.1,'sine',.7,0,30)}catch(e){}
+}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const sfx={tap(){tone(420,.05,'square',.07)},ok(){tone(660,.1);tone(990,.16,'square',.16,.09)},no(){tone(220,.2,'sawtooth',.16,0,120)},
+ tick(){tone(1100,.04,'square',.2)},cd(){tone(520,.14)},go(){tone(1040,.4)},lose(){[392,370,349,262].forEach((f,i)=>tone(f,i==3?.6:.2,'sawtooth',.15,i*.2))},
+ win(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,'square',.13,i*.12))}};
+
+/* ================= MOTORE SCHERMATE ================= */
+let acts={},clean=[],drawnAt=0;
+const later=(f,ms)=>{const t=setTimeout(f,ms);clean.push(()=>clearTimeout(t));return t};
+const every=(f,ms)=>{const t=setInterval(f,ms);clean.push(()=>clearInterval(t));return t};
+const on=(el,ev,f,o)=>{el.addEventListener(ev,f,o);clean.push(()=>el.removeEventListener(ev,f,o))};
+function bg(c){document.documentElement.style.setProperty('--bg',c);const m=$('meta[name=theme-color]');m.content=c}
+function ui(col,html,a={}){
+  clean.forEach(f=>f());clean=[];closeModal();bg(col);acts=a;app.innerHTML=html;drawnAt=Date.now();save();
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(!b||b.disabled||Date.now()-drawnAt<250)return; /* evita i doppi tocchi tra una schermata e l'altra */
+  const f=acts[b.dataset.a]||common[b.dataset.a];if(f){sfx.tap();vib(12);f(b.dataset.v,b)}
+});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+['gesturestart','gesturechange'].forEach(x=>document.addEventListener(x,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest('main'))e.preventDefault()},{passive:false});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.remove())}
+function modal(title,txt,btns){
+  closeModal();const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card pop"><h3>${title}</h3><p>${txt}</p>${btns.map((b,i)=>`<button class="btn ${i?'w':''}" data-i="${i}">${b[0]}</button>`).join('')}</div>`;
+  m.onclick=e=>{const b=e.target.closest('[data-i]');if(b){closeModal();btns[b.dataset.i][1]&&btns[b.dataset.i][1]()}};
+  document.body.append(m);
+}
+const common={
+  quit(){modal('Pausa','Il round in corso si perde, i punti restano.',[['Continua a giocare'],['Classifica finale',finale],['Torna alla home',home]])},
+  skip(v,b){
+    if(S.cur&&S.cur.d&&S.cur.d.run&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Sicuro?';later(()=>{delete b.dataset.ok;b.textContent='Salta ⏭'},2000);return}
+    skip()}
+};
+const top_=()=>`<header><button data-a="quit" aria-label="Pausa">✕</button><span>${S.caos?'🌀 Caos, round '+S.round:G[S.cur.g].n}</span><button data-a="skip">Salta ⏭</button></header>`;
+/* scelta di uno o più giocatori */
+function pick(col,title,sub,done,multi,excl){
+  let sel=[];
+  ui(col,`${top_()}<main><div class="mid"><h2>${title}</h2><p>${sub}</p><div class="pls">${S.players.map((p,i)=>`<button class="pl" data-a="p" data-v="${i}">${esc(p.n)}</button>`).join('')}</div></div></main><footer><button class="btn" data-a="ok" disabled>Conferma</button></footer>`,
+  {p(v,b){v=+v;if(multi)sel=sel.includes(v)?sel.filter(x=>x!==v):sel.concat(v);else sel=[v];
+    document.querySelectorAll('.pl').forEach((e,i)=>e.classList.toggle('on',sel.includes(i)));$('footer .btn').disabled=!sel.length},
+   ok(){if(sel.length)done(multi?sel:sel[0])}});
+}
+
+/* ================= FLUSSO PARTITA ================= */
+function play(id){S.caos=false;S.view='game';begin(id)}
+function caos(){S.caos=true;S.view='game';S.round=0;S.bag=[];nextGame()}
+function nextGame(){
+  if(S.caos){
+    S.bag=S.bag.filter(x=>G[x]);
+    if(!S.bag.length){S.bag=shuf(Object.keys(G));if(S.cur&&S.bag[0]===S.cur.g)S.bag.push(S.bag.shift())}
+    begin(S.bag.shift());
+  }else begin(S.cur.g);
+}
+function begin(id){S.round++;S.cur={g:id,p:'intro',d:null};render()}
+function startRound(){S.cur.d=G[S.cur.g].start();S.cur.p='play';render()}
+function skip(){
+  if(!S.cur)return home();
+  if(!S.caos&&S.cur.p==='play')return startRound();
+  nextGame();
+}
+/* fine round: punto della vergogna + penitenza */
+function lose(ids,msg){
+  ids.forEach(i=>S.players[i].s++);
+  Object.assign(S.cur,{p:'lose',ids,msg,pen:draw('pen',PENIT),d:null,open:false});sfx.lose();vib([200,80,300]);render();
+}
+function render(){
+  if(S.view==='final')return finale();
+  if(S.view!=='game'||!S.cur||!G[S.cur.g]||S.players.length<3)return home();
+  const c=S.cur,g=G[c.g];
+  if(c.p==='intro')return ui(g.c,`${top_()}<main><div class="mid pop"><div class="big">${g.e}</div><h1 style="font-size:clamp(40px,12.5vw,66px)">${g.n}</h1><p style="font-size:22px">${g.r}</p></div></main><footer><button class="btn" data-a="go">Via!</button></footer>`,{go:startRound});
+  if(c.p==='lose')return loseView(c,g);
+  g.view(c.d);
+}
+function loseView(c,g){
+  ui(g.c,`${top_()}<main><div class="mid"><p style="font-size:21px">${c.msg}</p><h2>${names(c.ids)} ${c.ids.length>1?'perdono':'perde'}</h2><p>+1 punto della vergogna 💩</p>
+  ${c.open?`<div class="card pop"><p>Penitenza${c.ids.length>1?' per tutti i perdenti':''}</p><h3 style="margin-top:10px;font-size:27px">${c.pen}</h3></div>`:`<button class="card" data-a="open" style="color:inherit;font:inherit"><span class="big">🃏</span><h3>Pesca la penitenza</h3></button>`}</div></main>
+  <footer>${c.open?`<div class="row"><button class="btn" data-a="done">Fatta ✅</button><button class="btn w" data-a="ref">Mi rifiuto (+1 💩)</button></div>`:`<button class="btn" data-a="open">Pesca</button>`}<button class="btn s" data-a="fin">Classifica finale</button></footer>`,
+  {open(){c.open=true;sfx.ok();render()},done:nextGame,ref(){c.ids.forEach(i=>S.players[i].s++);toast('Codardia registrata');nextGame()},fin:finale});
+}
+
+/* ================= HOME, GIOCATORI, CLASSIFICA ================= */
+function home(){
+  S.view='home';S.cur=null;
+  if(S.players.length<3||S.edit)return setup();
+  const tot=S.players.reduce((a,p)=>a+p.s,0);
+  ui('#ffe14a',`<main><div style="display:flex;justify-content:space-between;align-items:flex-start;padding-top:6px"><h1>Serata<br>Caos</h1><div class="big shake" style="animation-duration:1.4s">💣</div></div>
+  <button class="btn" data-a="caos" style="min-height:92px;font-size:29px">🌀 MODALITÀ CAOS<span style="display:block;font-size:16px;font-weight:700;margin-top:6px">Giochi a caso, nessuna pietà</span></button>
+  <div class="games">${Object.entries(G).map(([k,g])=>`<button class="g" data-a="g" data-v="${k}" style="background:${g.c}"><i>${g.e}</i>${g.n}</button>`).join('')}
+  <button class="g" data-a="fin" style="background:#fff"><i>🏆</i>Classifica</button></div>
+  <div class="row"><button class="btn s" data-a="ed">👥 ${S.players.length} giocatori</button><button class="btn s" data-a="mu">${S.mute?'🔇 Audio spento':'🔊 Audio acceso'}</button></div>
+  ${tot?'<button class="btn s" data-a="zero">Azzera i punteggi</button>':''}</main>`,
+  {caos,g:play,fin:finale,ed(){S.edit=true;home()},mu(){S.mute=!S.mute;home()},zero:azzera});
+}
+function azzera(){modal('Azzerare tutto?','I punti della vergogna tornano a zero. I giocatori restano.',[['Sì, azzera',()=>{S.players.forEach(p=>p.s=0);S.round=0;home()}],['No']])}
+function setup(){
+  S.edit=true;
+  ui('#ffe14a',`<main><h1 style="padding-top:6px">Serata<br>Caos</h1><p>Chi gioca? Da 3 a 15 persone. Un solo telefono, si passa.</p>
+  <form class="row" id="f"><input id="nome" maxlength="12" placeholder="Nome" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Nome giocatore"><button class="btn" style="flex:0 0 74px;font-size:32px" aria-label="Aggiungi">+</button></form>
+  <div class="chips" id="chips"></div></main><footer><button class="btn" data-a="ok" id="ok"></button></footer>`,
+  {x(v){S.players.splice(+v,1);save();chips()},ok(){if(S.players.length>2){S.edit=false;home()}}});
+  const chips=()=>{const n=S.players.length;$('#chips').innerHTML=S.players.map((p,i)=>`<button class="chip" data-a="x" data-v="${i}" aria-label="Togli ${esc(p.n)}">${esc(p.n)} ✕</button>`).join('');
+    $('#ok').disabled=n<3;$('#ok').textContent=n<3?`Ne mancano ${3-n}`:`Si gioca in ${n}`};
+  chips();
+  $('#f').onsubmit=e=>{e.preventDefault();const i=$('#nome'),n=i.value.trim().replace(/\s+/g,' ');i.focus();if(!n)return;
+    if(S.players.length>=15)return toast('Massimo 15: siete già troppi');
+    if(S.players.some(p=>p.n.toLowerCase()===n.toLowerCase()))return toast('Nome già preso, inventane un altro');
+    S.players.push({n,s:0});i.value='';save();chips()};
+}
+const ranking=()=>{const l=S.players.map(p=>({...p})).sort((a,b)=>b.s-a.s);
+  return l.map((p,i)=>({...p,t:i===l.length-1?VINC:TITOLI[Math.floor(i*TITOLI.length/(l.length-1))]}))};
+function finale(){
+  if(S.players.length<3)return home();
+  S.view='final';S.cur=null;const l=ranking(),zero=!l[0].s;if(!zero)sfx.win();
+  ui('#ff9ecb',`<main><h1 style="font-size:clamp(40px,12vw,64px);padding-top:6px">${zero?'Ancora nessuna vergogna':'Classifica della vergogna'}</h1>
+  <p>${zero?'Nessuno ha perso. Tornate a giocare.':'In cima il peggiore della serata.'}</p>
+  ${l.map((p,i)=>`<div class="li" style="${!i&&!zero?'background:var(--ink);color:#fff':''}"><em>${i+1}</em><div><b>${esc(p.n)}</b>${zero?'':`<small>${p.t}</small>`}</div><em>${p.s} 💩</em></div>`).join('')}</main>
+  <footer>${zero?'':'<button class="btn" data-a="sh">Condividi 📣</button>'}<div class="row"><button class="btn w" data-a="home">Gioca ancora</button>${zero?'':'<button class="btn w" data-a="zero">Azzera</button>'}</div></footer>`,
+  {sh:share,home,zero:azzera});
+}
+async function share(){
+  const url=location.href.split(/[?#]/)[0],text='💣 SERATA CAOS: classifica della vergogna\n\n'+ranking().map((p,i)=>`${i+1}. ${p.n}: ${p.s} 💩 ${p.t}`).join('\n')+'\n\nGioca anche tu:';
+  if(navigator.share){try{await navigator.share({title:'Serata Caos',text,url});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+' '+url);toast('Copiata! Incollala nel gruppo')}
+  catch(e){const a=document.createElement('textarea');a.value=text+' '+url;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?'Copiata! Incollala nel gruppo':'Condivisione non riuscita: fai uno screenshot')}
+}
+
+/* conto alla rovescia 3-2-1 dentro un elemento */
+function conto(el,fine){let n=3;const f=()=>{if(!n)return fine();el.textContent=n;sfx.cd();vib(40);n--;later(f,850)};f()}
+const fit=w=>{const m=Math.max(...w.split(/[\s-]/).map(x=>x.length));return `font-size:min(${Math.min(20,118/Math.max(m,5))}vw,${w.length>16?84:110}px,${w.length>14?15:24}vh);overflow-wrap:normal`};
+
+/* ================= GIOCHI =================
+   Per aggiungerne uno: {n:nome,e:emoji,c:colore,r:regole,start():dati salvabili,view(dati)}.
+   A fine round si chiama lose([indici],messaggio). d.run=1 indica una fase a tempo. */
+const G={};
+
+G.imp={n:'Impostore',e:'🕵️',c:'#c9a2ff',r:'Tutti hanno la stessa parola, tranne uno.<br>Un indizio a testa, poi votate chi mente.',
+start(){const [cat,w]=draw('imp',PAR);const n=S.players.length;return{cat,w,imp:rnd(n),i:0,st:rnd(n),q:'pass'}},
+view(d){
+  const c=this.c,n=S.players.length;
+  if(d.q==='pass'){
+    const last=d.i===n-1;
+    ui(c,`${top_()}<main><div style="text-align:center"><p>Passa il telefono a</p><h2>${nm(d.i)}</h2></div><button class="hold" id="h"></button></main><footer><button class="btn" data-a="nx" disabled>${last?'Nascosta. Si comincia!':'Nascosta. Passa a '+nm(d.i+1)}</button></footer>`,
+    {nx(){if(last)d.q='talk';else d.i++;render()}});
+    const h=$('#h'),hide=()=>{h.innerHTML='<span class="big">🙈</span>Tieni premuto per vedere<small style="font-size:17px">Solo tu. Rilascia e sparisce.</small>'};
+    let shown=false;hide();
+    const up=()=>{if(shown){shown=false;hide();$('footer .btn').disabled=false}};
+    on(h,'pointerdown',e=>{e.preventDefault();shown=true;vib(20);h.innerHTML=d.i===d.imp?`<small style="font-size:18px">Fai finta di niente</small><span style="font-size:min(11vw,46px)">Sei l’impostore</span><small style="font-size:18px">Categoria: ${d.cat}</small>`:`<small style="font-size:18px">La parola è</small><span style="font-size:min(11vw,46px)">${d.w}</span><small style="font-size:18px">Categoria: ${d.cat}</small>`});
+    on(window,'pointerup',up);on(window,'pointercancel',up);on(window,'blur',up);on(document,'visibilitychange',up);
+  }else if(d.q==='talk')
+    ui(c,`${top_()}<main><div class="mid"><div class="big">🗣️</div><p>Comincia</p><h2>${nm(d.st)}</h2><p style="font-size:22px">Una parola a testa, in senso orario. Non troppo ovvia, o aiutate l’impostore.</p></div></main><footer><button class="btn" data-a="v">Al 3 si vota!</button></footer>`,{v(){d.q='vote';render()}});
+  else pick(c,'Chi avete accusato?','Al 3 indicate tutti insieme. Toccate il più votato.',v=>{
+    if(v===d.imp)lose([v],`Beccato! ${nm(v)} era l’impostore. La parola era <b>${d.w}</b>.`);
+    else lose([v],`${nm(v)} era innocente! L’impostore era <b>${nm(d.imp)}</b> e la parola <b>${d.w}</b>. Paga chi sembrava colpevole.`)});
+}};
+
+G.prob={n:'Chi è più probabile che…',e:'👉',c:'#ffb03b',r:'Leggete la frase. Al 3 indicate tutti qualcuno:<br>il più votato prende il punto della vergogna.',
+start(){return{t:draw('prob',PROB),q:'read'}},
+view(d){
+  if(d.q==='read'){
+    ui(this.c,`${top_()}<main><div class="mid"><p style="font-size:22px">Chi è più capace di…</p><div class="card pop"><h2 style="font-size:clamp(28px,8.4vw,42px)">${d.t}?</h2></div><div class="big" id="n" style="font-weight:900;min-height:90px"></div></div></main><footer><button class="btn" data-a="c">Pronti? 3, 2, 1…</button></footer>`,
+    {c(v,b){b.disabled=true;conto($('#n'),()=>{$('#n').textContent='👉';sfx.go();vib(300);b.textContent='INDICATE!';later(()=>{d.q='vote';render()},1500)})}});
+  }else pick(this.c,'Chi è il più votato?','In caso di pareggio toccatene più di uno.',l=>lose(l,`Il gruppo ha deciso: nessuno è più capace di ${d.t}.`),true);
+}};
+
+G.bomba={n:'Bomba',e:'💣',c:'#ff7a5c',r:'Di’ una risposta e passa subito il telefono.<br>Chi ce l’ha in mano quando esplode perde.',
+start(){return{t:draw('bomba',BOMBA),q:'read'}},
+view(d){
+  if(d.q==='read')ui(this.c,`${top_()}<main><div class="mid"><p>La categoria è</p><div class="card pop"><h2>${d.t}</h2></div><p>Vietato ripetere. Il timer è segreto.</p></div></main><footer><button class="btn" data-a="go">Accendi la miccia 🔥</button></footer>`,{go(){d.q='run';d.run=1;render()}});
+  else if(d.q==='run'){
+    ui(this.c,`${top_()}<main><div class="mid"><div class="big shake" style="font-size:min(42vw,26vh)">💣</div><div class="card"><h2>${d.t}</h2></div><h3>Rispondi e passa!</h3></div></main>`);
+    const end=Date.now()+15000+rnd(38000);let gap=480;
+    /* il ritmo cambia a caso: non deve svelare il tempo rimasto */
+    const tk=()=>{if(Date.now()>=end){d.q='bum';d.run=0;boom();vib([500,100,700]);return render()}
+      sfx.tick();gap=Math.min(720,Math.max(200,gap+(Math.random()-.5)*240));later(tk,Math.min(gap,Math.max(20,end-Date.now())))};tk();
+  }else pick('#ff3b2f','💥 BUM!','Chi aveva il telefono in mano?',v=>lose([v],`La bomba è esplosa su “${d.t}”.`));
+}};
+
+G.fronte={n:'Telefono in fronte',e:'🤳',c:'#7cc4ff',r:'Gli altri mimano o descrivono, tu indovini in 60 secondi.<br>Sfida a due: chi ne indovina meno perde.',
+start(){return{pl:chi(2,'fronte'),i:0,sc:[0,0],q:'ready'}},
+view(d){
+  const c=this.c,me=d.pl[d.i];
+  if(d.q==='ready'){
+    ui(c,`${top_()}<main><div class="mid"><p>${d.i?`Da battere: ${d.sc[0]}. Ora tocca a`:`Sfida contro ${nm(d.pl[1])}. Inizia`}</p><h2>${nm(me)}</h2><div class="big">🤳</div><p>Telefono in fronte, schermo verso gli altri.<br><b>Inclina giù = giusto. Su = passa.</b></p></div></main><footer><button class="btn" data-a="s">Gioca inclinando</button><button class="btn w" data-a="t">Gioca con i pulsanti</button></footer>`,
+    {async s(){let ok=true;
+        try{const D=window.DeviceOrientationEvent;if(!D)ok=false;else if(D.requestPermission)ok=(await D.requestPermission())==='granted'}catch(e){ok=false}
+        if(S.cur&&S.cur.d===d&&d.q==='ready'){if(!ok)toast('Sensori non disponibili: usate i pulsanti');go(ok)}},
+     t(){go(false)}});
+    const go=s=>{d.q='run';d.run=1;this.sens=s;render()};
+  }else if(d.q==='run'){
+    ui(c,`${top_()}<main class="fr"><div class="mid"><h2>Telefono in fronte!</h2><div class="big" id="n" style="font-weight:900;font-size:150px"></div></div></main>`);
+    conto($('#n'),()=>this.corsa(d));
+  }else if(d.q==='done'){
+    const last=d.i===1;
+    ui(c,`${top_()}<main><div class="mid pop"><p>Tempo scaduto! ${nm(me)} ne ha indovinate</p><div class="big" style="font-size:150px;font-weight:900">${d.sc[d.i]}</div></div></main><footer><button class="btn" data-a="n">${last?'Verdetto':'Tocca a '+nm(d.pl[1])}</button></footer>`,
+    {n(){if(!last){d.i=1;d.q='ready';return render()}
+      const [a,b]=d.sc,m=`${nm(d.pl[0])} ${a}, ${nm(d.pl[1])} ${b}.`;
+      if(a===b)lose(d.pl.slice(),m+' Pareggio: pagano tutti e due.');else lose([d.pl[a<b?0:1]],m)}});
+  }
+},
+corsa(d){
+  const end=Date.now()+60000;let busy=false,word,armed=false,seen=false,left=60;
+  ui(this.c,`${top_()}<main class="fr"><div style="display:flex;justify-content:space-between;font:900 30px/1 system-ui;font-variant-numeric:tabular-nums"><span id="t">60</span><span id="p">✅ 0</span></div><div class="mid"><p id="k"></p><h2 id="w"></h2></div></main><footer class="fr"><div class="row"><button class="btn w" data-a="no">⬆️ Passa</button><button class="btn" data-a="si">⬇️ Giusto</button></div></footer>`,
+  {si(){segna(true)},no(){segna(false)}});
+  const nuova=()=>{word=draw('fronte',FRO);save();$('#k').textContent=word[0];$('#w').textContent=word[1];$('#w').style.cssText=fit(word[1])};
+  const segna=ok=>{if(busy)return;busy=true;if(ok){d.sc[d.i]++;sfx.ok();vib(80)}else{sfx.no();vib([40,40,40])}
+    bg(ok?'#3ddc84':'#ff7a5c');$('#p').textContent='✅ '+d.sc[d.i];$('#k').textContent='';$('#w').style.cssText='';$('#w').textContent=ok?'Giusto!':'Passo';
+    later(()=>{busy=false;bg(this.c);nuova()},650)};
+  nuova();sfx.go();
+  every(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));if(s!==left){left=s;$('#t').textContent=s;if(s<=5&&s)sfx.tick()}
+    if(!s){d.q='done';d.run=0;sfx.lose();vib(600);render()}},150);
+  if(this.sens){
+    /* z: +1 schermo verso il soffitto, 0 verticale, -1 verso il pavimento. Vale in verticale e in orizzontale, iOS e Android */
+    on(window,'deviceorientation',e=>{if(e.beta==null)return;seen=true;const r=Math.PI/180,z=Math.cos(e.beta*r)*Math.cos(e.gamma*r);
+      if(Math.abs(z)<.4)armed=true;else if(armed&&!busy&&Math.abs(z)>.68){armed=false;segna(z<0)}});
+    later(()=>{if(!seen)toast('Sensori assenti: usate i pulsanti')},1500);
+  }
+}};
+
+G.stop={n:'Stop a 10.00',e:'⏱️',c:'#5fe0a0',r:'Occhi chiusi: ferma il cronometro a 10 secondi esatti.<br>Chi è più lontano perde.',
+start(){return{pl:chi(Math.min(6,S.players.length),'stop'),i:0,r:[],q:'ready'}},
+view(d){
+  const c=this.c,me=d.pl[d.i],f=x=>(x/1000).toFixed(2);
+  if(d.q==='ready')ui(c,`${top_()}<main><div class="mid"><p>Sfidante ${d.i+1} di ${d.pl.length}</p><h2>${nm(me)}</h2><div class="big">😑</div><p>Premi Parti, chiudi gli occhi e tocca lo schermo a 10 secondi. Gli altri possono disturbare.</p></div></main><footer><button class="btn" data-a="go">Parti</button></footer>`,{go(){d.q='run';d.run=1;render()}});
+  else if(d.q==='run'){
+    ui(c,`${top_()}<main><button class="stop" id="s"><span id="t">0.00</span><br><span style="font-size:24px">Occhi chiusi! Tocca per fermare</span></button></main>`);
+    const t0=performance.now();sfx.go();vib(100);
+    const fine=t=>{d.r.push(Math.round(t/10)*10);d.q='res';d.run=0;Math.abs(t-10000)<500?sfx.win():sfx.no();vib(150);render()};
+    every(()=>{const t=performance.now()-t0;$('#t').textContent=t<3000?f(t):'??.??';if(t>30000)fine(30000)},40);
+    on($('#s'),'pointerdown',e=>{e.preventDefault();const t=performance.now()-t0;if(t>700)fine(t)});
+  }else if(d.q==='res'){
+    const t=d.r[d.i],x=Math.abs(t-10000),last=d.i===d.pl.length-1;
+    ui(c,`${top_()}<main><div class="mid pop"><p>${nm(me)} ha fermato a</p><h1 style="font-variant-numeric:tabular-nums;font-size:clamp(70px,24vw,130px)">${f(t)}</h1><h3>${x<10?'PERFETTO. Sospetto, ma perfetto.':x<200?'Fenomeno. Fuori c’è una vita, però.':x<700?'Niente male, orologio umano.':x<2000?'Mediocre, come previsto.':t<10000?'Ansia da prestazione?':'Ti eri addormentato?'}</h3></div></main><footer><button class="btn" data-a="n">${last?'Verdetto':'Passa a '+nm(d.pl[d.i+1])}</button></footer>`,
+    {n(){d.i++;d.q=last?'end':'ready';render()}});
+  }else{
+    const l=d.pl.map((p,i)=>({p,t:d.r[i],x:Math.abs(d.r[i]-10000)})).sort((a,b)=>a.x-b.x),w=l[l.length-1].x;
+    ui(c,`${top_()}<main><h2>Il verdetto</h2>${l.map((r,i)=>`<div class="li"><em>${i+1}</em><div><b>${nm(r.p)}</b><small>Errore: ${f(r.x)} s</small></div><em>${f(r.t)}</em></div>`).join('')}</main><footer><button class="btn" data-a="n">Punisci il peggiore</button></footer>`,
+    {n(){lose(l.filter(r=>r.x===w).map(r=>r.p),`Sbagliato di ${f(w)} secondi.`)}});
+  }
+}};
+
+/* ================= AVVIO ================= */
+/* dopo una ricarica le fasi a tempo ripartono dall'inizio del turno */
+if(S.cur&&S.cur.d&&S.cur.d.run){const d=S.cur.d;d.run=0;if(S.cur.g==='bomba')d.q='read';else{d.q='ready';if(d.sc)d.sc[d.i]=0}}
+/* il gesto "indietro" non deve far uscire dalla partita */
+try{history.pushState(1,'');addEventListener('popstate',()=>{history.pushState(1,'');if(S.view==='game')common.quit();else if(S.view==='final')home()})}catch(e){}
+render();
+</script>
+</body>
+</html>
