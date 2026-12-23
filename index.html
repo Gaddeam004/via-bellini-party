@@ -409,6 +409,23 @@ view(d){
     }else{stop=true;d.seq.push(v);d.i++;d.run=0;d.q='ready';later(render,350)}
   }));
 }};
+/* --- Spese condominiali: tradimento --- */
+const SPESE=['Riparare l’ascensore, fermo dal 1994 con dentro il signor Pino','Disinfestare le cantine: i topi hanno eletto un rappresentante','Comprare una statua dell’amministratore a cavallo','Pagare l’avvocato contro il piccione del quarto piano','Rifare il tetto, che attualmente è un telo di Peppa Pig','Funerale del portinaio, che però è ancora vivo','Sturare lo scarico comune. Dentro c’è un parrucchino','Esorcizzare la caldaia','Rimborsare la signora del secondo per “danni emotivi da soffritto”','Una telecamera per scoprire chi caga nell’androne','Riverniciare la facciata, crollata ieri','Corrompere il geometra. Di nuovo','Un antifurto: hanno rubato quello vecchio','Rimuovere la jacuzzi abusiva dal pianerottolo','Pagare il riscatto del nano da giardino','Il party di compleanno del cane dell’amministratore','Sostituire le scale. Qualcuno se le è vendute','Terapia di gruppo dopo l’ultima riunione','Bonificare il frigo del defunto dell’interno 9','Un buttafuori per l’assemblea','Risarcire il postino, morso dalla signora Pina','Una piscina condominiale di un metro per uno','Tagliare l’albero che vede troppe cose','Riparare il citofono, che risponde a insulti','Consulenza di un mago: “il palazzo porta sfiga”','Multa per il barbecue in ascensore','Lapide per i pacchi spariti in portineria','Insonorizzare la camera dei due del terzo','Rifare le fogne, che ora sono al primo piano','Un premio al vicino meno stronzo. Nessun candidato','Ricomprare il portone: era in vendita su internet','Spurgo d’emergenza dopo la cena etnica del sesto piano'];
+G.spese={n:'Assemblea di Via Bellini',e:'🏚️',c:'#d8c3a5',r:'Spesa assurda: in segreto paghi o fai il furbo.<br>Pochi furbi la scampano, troppi furbi perdono tutti.',
+start(){return{t:draw('spese',SPESE),i:0,v:[],q:'talk'}},
+view(d){
+  const c=this.c,n=S.players.length,max=Math.floor(n/3);
+  if(d.q==='talk')ui(c,`${top_()}<main><div class="mid"><p>All’ordine del giorno</p><div class="card pop"><h2 style="font-size:clamp(26px,7.6vw,38px)">${d.t}</h2></div><p>Giurate tutti che pagherete. Poi mentite.<br><b>Fino a ${max} ${max>1?'furbi':'furbo'}: scappano, e un pagante a caso si fa inculare. Da ${max+1} in su: perdono tutti i furbi.</b></p></div></main><footer><button class="btn" data-a="v">Si vota in segreto</button></footer>`,{v(){d.q='pass';render()}});
+  else if(d.q==='pass')ui(c,`${top_()}<main><div class="mid"><p>Passa il telefono a</p><h2>${nm(d.i)}</h2><div class="big">🤫</div><p>Gli altri guardino altrove.</p></div></main><footer><button class="btn" data-a="s">Sono io, voto</button></footer>`,{s(){d.q='voto';render()}});
+  else if(d.q==='voto'){
+    const f=v=>{d.v[d.i]=v;d.i++;d.q=d.i<n?'pass':'fine';render()};
+    ui(c,`${top_()}<main><div class="mid"><h2>${nm(d.i)}, che fai?</h2><p>Lo sai solo tu. Furbi concessi: ${max}.</p><button class="btn w" style="min-height:120px" data-a="p">💶 Pago, da coglione onesto</button><button class="btn w" style="min-height:120px" data-a="f">🐍 Faccio il furbo</button></div></main>`,{p(){f(0)},f(){f(1)}});
+  }else ui(c,`${top_()}<main><div class="mid"><div class="big">🗳️</div><h2>Votazione chiusa</h2><p>Guardatevi in faccia. Qualcuno è una merda.</p></div></main><footer><button class="btn" data-a="r">Chi ha tradito?</button></footer>`,{r(){
+    const F=d.v.flatMap((v,i)=>v?[i]:[]),P=d.v.flatMap((v,i)=>v?[]:[i]);
+    if(!F.length){Object.assign(S.cur,{p:'lose',ids:[],msg:'Hanno pagato tutti. In Via Bellini non succedeva dal 1961. Che gruppo noioso.',d:null});sfx.win();render()}
+    else if(F.length<=max)lose([P[rnd(P.length)]],`${F.length>1?'I furbi':'Il furbo'}: <b>${names(F)}</b>. ${F.length>1?'Scappano':'Scappa'}, e il conto arriva a un onesto a caso.`);
+    else lose(F,`Troppi furbi: ${F.length}, il massimo era ${max}. L’amministratore vi ha beccati tutti.`)}});
+}};
 /* ==NUOVI== */
 /* ================= AVVIO ================= */
 /* dopo una ricarica le fasi a tempo ripartono dall'inizio del turno */
