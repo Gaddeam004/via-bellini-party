@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Serata Caos: il party game che rovina le amicizie</title>
+<title>Via Bellini Party: il party game che rovina le amicizie</title>
 <meta name="description" content="Un telefono, i tuoi amici, zero dignità. Si gioca subito: niente app, niente login.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
-<meta property="og:title" content="Serata Caos 💣">
+<meta property="og:title" content="Via Bellini Party 💣">
 <meta property="og:description" content="Un telefono, i tuoi amici, zero dignità. Si gioca subito: niente app, niente login.">
-<meta property="og:url" content="https://gaddeam004.github.io/serata-caos/">
-<meta property="og:image" content="https://gaddeam004.github.io/serata-caos/og.png">
+<meta property="og:url" content="https://gaddeam004.github.io/via-bellini-party/">
+<meta property="og:image" content="https://gaddeam004.github.io/via-bellini-party/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -32,7 +32,7 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:fle
 main::-webkit-scrollbar{display:none}
 .mid{margin:auto 0;display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center;width:100%}
 footer{flex:none;padding-top:12px;display:flex;flex-direction:column;gap:10px}
-h1{font-weight:900;font-size:clamp(46px,15vw,82px);line-height:.9;letter-spacing:-.045em}
+h1{font-weight:900;font-size:clamp(38px,12.2vw,70px);line-height:.9;letter-spacing:-.045em}
 h2{font-weight:900;font-size:clamp(32px,9.5vw,50px);line-height:1.02;letter-spacing:-.03em;overflow-wrap:anywhere}
 h3{font-weight:900;font-size:24px;line-height:1.1}
 .big{font-size:88px;line-height:1}
@@ -235,7 +235,7 @@ function home(){
   S.view='home';S.cur=null;
   if(S.players.length<3||S.edit)return setup();
   const tot=S.players.reduce((a,p)=>a+p.s,0);
-  ui('#ffe14a',`<main><div style="display:flex;justify-content:space-between;align-items:flex-start;padding-top:6px"><h1>Serata<br>Caos</h1><div class="big shake" style="animation-duration:1.4s">💣</div></div>
+  ui('#ffe14a',`<main><div style="display:flex;justify-content:space-between;align-items:flex-start;padding-top:6px"><h1 style="white-space:nowrap">Via Bellini<br>Party</h1><div class="big shake" style="animation-duration:1.4s;font-size:min(19vw,88px)">💣</div></div>
   <button class="btn" data-a="caos" style="min-height:92px;font-size:29px">🌀 MODALITÀ CAOS<span style="display:block;font-size:16px;font-weight:700;margin-top:6px">Giochi a caso, nessuna pietà</span></button>
   <div class="games">${Object.entries(G).map(([k,g])=>`<button class="g" data-a="g" data-v="${k}" style="background:${g.c}"><i>${g.e}</i>${g.n}</button>`).join('')}
   <button class="g" data-a="fin" style="background:#fff"><i>🏆</i>Classifica</button></div>
@@ -246,7 +246,7 @@ function home(){
 function azzera(){modal('Azzerare tutto?','I punti della vergogna tornano a zero. I giocatori restano.',[['Sì, azzera',()=>{S.players.forEach(p=>p.s=0);S.round=0;home()}],['No']])}
 function setup(){
   S.edit=true;
-  ui('#ffe14a',`<main><h1 style="padding-top:6px">Serata<br>Caos</h1><p>Chi gioca? Da 3 a 15 persone. Un solo telefono, si passa.</p>
+  ui('#ffe14a',`<main><h1 style="padding-top:6px">Via Bellini<br>Party</h1><p>Chi gioca? Da 3 a 15 persone. Un solo telefono, si passa.</p>
   <form class="row" id="f"><input id="nome" maxlength="12" placeholder="Nome" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Nome giocatore"><button class="btn" style="flex:0 0 74px;font-size:32px" aria-label="Aggiungi">+</button></form>
   <div class="chips" id="chips"></div></main><footer><button class="btn" data-a="ok" id="ok"></button></footer>`,
   {x(v){S.players.splice(+v,1);save();chips()},ok(){if(S.players.length>2){S.edit=false;home()}}});
@@ -270,8 +270,8 @@ function finale(){
   {sh:share,home,zero:azzera});
 }
 async function share(){
-  const url=location.href.split(/[?#]/)[0],text='💣 SERATA CAOS: classifica della vergogna\n\n'+ranking().map((p,i)=>`${i+1}. ${p.n}: ${p.s} 💩 ${p.t}`).join('\n')+'\n\nGioca anche tu:';
-  if(navigator.share){try{await navigator.share({title:'Serata Caos',text,url});return}catch(e){if(e.name==='AbortError')return}}
+  const url=location.href.split(/[?#]/)[0],text='💣 VIA BELLINI PARTY: classifica della vergogna\n\n'+ranking().map((p,i)=>`${i+1}. ${p.n}: ${p.s} 💩 ${p.t}`).join('\n')+'\n\nGioca anche tu:';
+  if(navigator.share){try{await navigator.share({title:'Via Bellini Party',text,url});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+' '+url);toast('Copiata! Incollala nel gruppo')}
   catch(e){const a=document.createElement('textarea');a.value=text+' '+url;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?'Copiata! Incollala nel gruppo':'Condivisione non riuscita: fai uno screenshot')}
 }
