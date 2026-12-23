@@ -391,6 +391,24 @@ view(d){
   }
 }};
 
+/* --- Citofono: memoria --- */
+G.cito={n:'Citofono infame',e:'🔔',c:'#ffd0a1',r:'Ripeti la sequenza del citofono e aggiungi un tasto.<br>Il primo che sbaglia rovina il condominio.',
+nomi:['Vaffanbrodo','Dott. Peto','Fam. Corna','Ved. Allegra','B&B Cimici','Avv. Truffa'],col:['#ff7a5c','#7cc4ff','#ffe14a','#5fe0a0','#c9a2ff','#ff9ecb'],
+start(){return{pl:shuf(S.players.map((_,i)=>i)),i:0,seq:[],q:'ready'}},
+view(d){
+  const me=d.pl[d.i%d.pl.length],L=d.seq.length;
+  if(d.q==='ready')return ui(this.c,`${top_()}<main><div class="mid"><p>${L?`Sequenza da ${L} ${L>1?'tasti':'tasto'}. Tocca a`:'Comincia'}</p><h2>${nm(me)}</h2><div class="big">🔔</div><p>${L?'Rifalla a memoria, poi aggiungi un tasto. Chi guarda può suggerire. Anche male.':'Suona chi vuoi: gli altri guardano e ricordano.'}</p></div></main><footer><button class="btn" data-a="go">${L?'Me la ricordo':'Citofona'}</button></footer>`,{go(){d.q='run';d.run=1;render()}});
+  let k=0,stop=false;
+  ui(this.c,`${top_()}<main><h3 id="m" style="text-align:center;min-height:54px">${L?`${nm(me)}, ripeti: 0 di ${L}`:'Suona un interno'}</h3><div class="pls" style="flex:1;grid-auto-rows:1fr">${this.nomi.map((n,i)=>`<button class="pl" data-k="${i}" style="background:${this.col[i]};min-height:84px;touch-action:none">${n}</button>`).join('')}</div></main>`);
+  document.querySelectorAll('[data-k]').forEach(b=>on(b,'pointerdown',e=>{
+    e.preventDefault();if(stop||Date.now()-drawnAt<250)return;const v=+b.dataset.k;tone([262,330,392,494,587,698][v],.25,'triangle',.3);vib(25);
+    b.style.filter='brightness(1.35)';later(()=>b.style.filter='',160);
+    if(k<L){
+      if(v!==d.seq[k]){stop=true;sfx.no();return later(()=>lose([me],`Doveva suonare a <b>${this.nomi[d.seq[k]]}</b> e ha svegliato <b>${this.nomi[v]}</b>. Sequenza da ${L}, cervello da zero.`),500)}
+      k++;$('#m').textContent=k<L?`Ripeti: ${k} di ${L}`:'Giusto, cazzo! Ora aggiungine uno';if(k===L)sfx.ok();
+    }else{stop=true;d.seq.push(v);d.i++;d.run=0;d.q='ready';later(render,350)}
+  }));
+}};
 /* ==NUOVI== */
 /* ================= AVVIO ================= */
 /* dopo una ricarica le fasi a tempo ripartono dall'inizio del turno */
