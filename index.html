@@ -485,6 +485,14 @@ view(d){
       sfx.no();vib(150);render()}});
   }
 }};
+/* --- Cesso del terzo piano: rischio --- */
+G.cesso={n:'Il cesso del terzo piano',e:'🚽',c:'#a8d5ff',r:'Tira lo sciacquone da 1 a 3 volte, poi passa.<br>Prima o poi esplode: chi allaga il palazzo perde.',
+start(){const n=S.players.length,M=n*2+4;return{pl:shuf(S.players.map((_,i)=>i)),i:0,k:0,n:0,M,x:3+rnd(M-2)}},
+view(d){
+  const me=d.pl[d.i%d.pl.length],p=d.n/d.M;
+  ui(this.c,`${top_()}<main><div class="mid"><p>Tocca a</p><h2>${nm(me)}</h2><div class="big ${d.n?'shake':''}" style="font-size:min(34vw,20vh);animation-duration:${(1.5-p*1.25).toFixed(2)}s">🚽</div><h3>${d.n} ${d.n===1?'sciacquone':'sciacquoni'} finora</h3><p>${p<.25?'Gorgoglia appena.':p<.5?'Qualcosa risale. Non chiedete cosa.':p<.75?'L’acqua è marrone e ha un’opinione.':'Il tubo sta recitando il rosario.'}<br>Esplode di sicuro entro il numero ${d.M}.</p></div></main><footer><button class="btn" data-a="t" ${d.k>2?'disabled':''}>Tira lo sciacquone (${d.k}/3)</button><button class="btn w" data-a="ps" ${d.k?'':'disabled'}>Passa a ${nm(d.pl[(d.i+1)%d.pl.length])}</button></footer>`,
+  {t(){d.k++;d.n++;if(d.n>=d.x){boom();return lose([me],`Allo sciacquone numero ${d.n} è esploso tutto. Tre piani di merda, letteralmente.`)}tone(500,.5,'sawtooth',.12,0,70);vib(60);render()},ps(){d.i++;d.k=0;render()}});
+}};
 /* ==NUOVI== */
 /* ================= AVVIO ================= */
 /* dopo una ricarica le fasi a tempo ripartono dall'inizio del turno */
