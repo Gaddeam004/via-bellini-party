@@ -26,8 +26,8 @@ body{position:fixed;inset:0;color:var(--ink);font:600 19px/1.35 system-ui,-apple
 #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:auto;
  padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;margin-bottom:8px}
-header button{min-height:48px;min-width:48px;padding:0 16px;border:0;border-radius:24px;background:rgba(0,0,0,.13);font:inherit;font-weight:800;color:inherit}
-header span{font-weight:800;font-size:16px}
+header button{white-space:nowrap;flex:none;min-height:48px;min-width:48px;padding:0 16px;border:0;border-radius:24px;background:rgba(0,0,0,.13);font:inherit;font-weight:800;color:inherit}
+header span{text-align:center;font-weight:800;font-size:16px}
 main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
 main::-webkit-scrollbar{display:none}
 .mid{margin:auto 0;display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center;width:100%}
@@ -53,6 +53,7 @@ h3{font-weight:900;font-size:24px;line-height:1.1}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:3px solid var(--ink);border-radius:26px;background:#fff;color:var(--ink);min-height:48px;padding:4px 14px;font:800 18px/1 system-ui,sans-serif}
 input{width:100%;min-height:62px;border:3px solid var(--ink);border-radius:20px;padding:0 18px;font:800 22px system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text;outline:0}
+input[type=range]{-webkit-appearance:none;appearance:none;height:62px}input[type=range]::-webkit-slider-runnable-track{height:18px;border-radius:9px;background:var(--ink)}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:54px;height:54px;margin-top:-18px;border-radius:50%;background:#fff;border:6px solid var(--ink)}
 input:focus{box-shadow:0 0 0 4px rgba(0,0,0,.2)}
 .hold{flex:1;min-height:250px;width:100%;border:3px dashed var(--ink);border-radius:28px;background:#fff;color:var(--ink);padding:16px;font:900 28px/1.1 system-ui,sans-serif;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow-wrap:anywhere}
 .hold *{pointer-events:none}
@@ -515,6 +516,23 @@ view(d){
   }
   const l=d.pl.map((p,i)=>({p,t:d.r[i]})).sort((a,b)=>b.t-a.t),w=l[l.length-1].t;
   ui(c,`${top_()}<main><h2>Il circo è finito</h2>${l.map((r,i)=>`<div class="li"><em>${i+1}</em><div><b>${nm(r.p)}</b></div><em>${f(r.t)} s</em></div>`).join('')}</main><footer><button class="btn" data-a="n">Punisci il peggiore</button></footer>`,{n(){lose(l.filter(r=>r.t===w).map(r=>r.p),`Caduta dopo ${f(w)} secondi. L’etilometro ringrazia.`)}});
+}};
+/* --- Termometro: sintonia --- */
+const SCALE=[['Perdonabile','Da galera'],['Fa schifo','Lo leccherei'],['Primo appuntamento','Dopo dieci anni insieme'],['Lo dico a mamma','Me lo porto nella tomba'],['Morte dignitosa','Morte del cazzo'],['Da poveri','Da ricchi stronzi'],['Profuma','Puzza di cadavere'],['Sobrio','Coma etilico'],['Innocuo','Letale'],['Regalo gradito','Motivo di divorzio'],['Lavoro onesto','Truffa'],['Sexy','Ammosciante'],['Da bambini','Vietato ai minori'],['Bugia bianca','Tradimento'],['Si fa in pubblico','Neanche da soli al buio'],['Inutile','Salva la vita'],['Silenzioso','Sveglia il condominio'],['Vicino ideale','Vicino da denunciare'],['Costa niente','Serve un rene'],['Noioso','Finisce al telegiornale'],['Sano','Infarto immediato'],['Elegante','Da cafoni'],['Scusa credibile','Presa per il culo'],['Dura un attimo','Dura come un matrimonio'],['Da nonna','Da criminale'],['Facile','Impossibile anche da sobri'],['Animale tenero','Animale bastardo'],['Bel funerale','Festa di merda'],['Normale','Serve uno psichiatra'],['Lo rifarei','Mai più, giuro'],['Cibo da re','Cibo da carcere'],['Piccola figuraccia','Cambio città']];
+G.termo={n:'Termometro della vergogna',e:'🌡️',c:'#e6a6ff',r:'Uno vede un punto sulla scala e dà un solo indizio.<br>In segreto gli altri lo cercano: il più lontano perde.',
+start(){const l=chi(Math.min(4,S.players.length),'termo');return{s:draw('termo',SCALE),tg:5+rnd(91),g:l[0],pl:l.slice(1),i:0,r:[],q:'ready'}},
+view(d){
+  const c=this.c,G0=nm(d.g),lab=`<div style="display:flex;justify-content:space-between;gap:20px;width:100%"><b>${d.s[0]}</b><b style="text-align:right">${d.s[1]}</b></div>`;
+  const bar=m=>`<div style="position:relative;width:100%;height:56px;border:3px solid var(--ink);border-radius:28px;background:linear-gradient(90deg,#fff,#ff5a4a)">${m.map(([x,t])=>`<span style="position:absolute;left:${3+x*.94}%;top:50%;transform:translate(-50%,-50%);font-size:34px;line-height:1">${t}</span>`).join('')}</div>`;
+  if(d.q==='ready')ui(c,`${top_()}<main><div class="mid"><p>Dà l’indizio</p><h2>${G0}</h2><div class="big">🌡️</div><p>Prendi il telefono. Gli altri non guardino.</p></div></main><footer><button class="btn" data-a="go">Mostrami il punto</button></footer>`,{go(){d.q='see';render()}});
+  else if(d.q==='see')ui(c,`${top_()}<main><div class="mid"><h2>Il punto è qui</h2>${lab}${bar([[d.tg,'🎯']])}<h3>${d.tg} su 100</h3><p>Di’ ad alta voce una cosa che sta proprio lì sulla scala.<br>Es. “una scoreggia in ascensore”. Niente numeri.<br><b>Se sbagliano tutti di brutto, perdi tu.</b></p></div></main><footer><button class="btn" data-a="go">Indizio dato, nascondi</button></footer>`,{go(){d.q='pass';render()}});
+  else if(d.q==='pass')ui(c,`${top_()}<main><div class="mid"><p>Passa il telefono a</p><h2>${nm(d.pl[d.i])}</h2><div class="big">🤔</div><p>Ricorda l’indizio di ${G0}. Scegli in segreto.</p></div></main><footer><button class="btn" data-a="go">Sono io</button></footer>`,{go(){d.q='g';render()}});
+  else if(d.q==='g')ui(c,`${top_()}<main><div class="mid"><h2>Dove sta?</h2>${lab}<input type="range" id="v" min="0" max="100" value="50" aria-label="Posizione sulla scala" style="padding:0;border:0;background:transparent;accent-color:#141414;box-shadow:none"><div class="big" id="x" style="font-weight:900">50</div></div></main><footer><button class="btn" data-a="ok">Confermo</button></footer>`,{ok(){d.r[d.i]=+$('#v').value;d.i++;d.q=d.i<d.pl.length?'pass':'res';render()}}),$('#v').oninput=e=>$('#x').textContent=e.target.value;
+  else{
+    const l=d.pl.map((p,i)=>({p,v:d.r[i],x:Math.abs(d.r[i]-d.tg)})).sort((a,b)=>a.x-b.x),w=l[l.length-1].x,ko=l[0].x>25;
+    ui(c,`${top_()}<main><h2>Verdetto</h2>${lab}${bar([...d.r.map(v=>[v,'🔘']),[d.tg,'🎯']])}<h3>Era ${d.tg}</h3>${l.map(r=>`<div class="li"><div><b>${nm(r.p)}</b><small>Ha detto ${r.v}</small></div><em>−${r.x}</em></div>`).join('')}</main><footer><button class="btn" data-a="n">Chi paga?</button></footer>`,
+    {n(){if(ko)lose([d.g],'Nessuno c’è andato vicino: l’indizio faceva cagare.');else lose(l.filter(r=>r.x===w).map(r=>r.p),`Fuori di ${w} punti. ${w?'Telepatia da comodino.':'Tutti perfetti, quindi pagano tutti. Così imparate.'}`)}});
+  }
 }};
 /* ==NUOVI== */
 /* ================= AVVIO ================= */
