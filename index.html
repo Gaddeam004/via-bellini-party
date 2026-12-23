@@ -426,6 +426,32 @@ view(d){
     else if(F.length<=max)lose([P[rnd(P.length)]],`${F.length>1?'I furbi':'Il furbo'}: <b>${names(F)}</b>. ${F.length>1?'Scappano':'Scappa'}, e il conto arriva a un onesto a caso.`);
     else lose(F,`Troppi furbi: ${F.length}, il massimo era ${max}. L’amministratore vi ha beccati tutti.`)}});
 }};
+/* --- Picasso: disegno a catena --- */
+const DISEGNI=['Un prete in monopattino','Tua suocera che fa twerk','Un piccione che fuma','Babbo Natale arrestato','Un funerale in piscina','Un gatto che divorzia','Il dentista ubriaco','Una mucca in ascensore','Il Papa in discoteca','Uno squalo dal parrucchiere','Un nonno che surfa','Una rissa tra suore','Un cane che guida il taxi','Un vampiro vegano','Un matrimonio in autogrill','Un bidet volante','Un fantasma sulla tazza del cesso','Dracula al mare','Un ladro che ruba una mutanda','Un pinguino in sauna','Una nonna con il bazooka','Un unicorno con la diarrea','Un pompiere che appicca un incendio','Un clown in tribunale','Un maiale che mangia prosciutto','Uno scheletro in palestra','Un parto in metropolitana','Un cinghiale al ristorante','Un astronauta che vomita','Uno zombie dal barbiere','Gesù che fa la spesa','Un pesce che annega','Una sposa che scappa in moto','Il vicino nudo sul balcone','Una strega con l’aspirapolvere','Un T-Rex che si fa un selfie'];
+G.disegno={n:'Picasso dei poveri',e:'🖍️',c:'#8fe3e0',r:'Uno disegna, il prossimo scrive cosa vede, e così via.<br>Alla fine votate chi ha mandato tutto a puttane.',
+start(){return{t:draw('disegno',DISEGNI),pl:chi(Math.min(4,S.players.length),'disegno'),i:0,r:[],q:'ready'}},
+svg:(s,id='')=>`<svg ${id} viewBox="0 0 300 300" style="display:block;flex:none;width:min(100%,50vh);aspect-ratio:1;margin:auto;background:#fff;border:3px solid var(--ink);border-radius:20px;touch-action:none" fill="none" stroke="#141414" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${s.map(p=>`<polyline points="${p.join(' ')}"/>`).join('')}</svg>`,
+view(d){
+  const c=this.c,me=d.pl[d.i],dis=d.i%2===0,prev=d.r[d.i-1];
+  const avanti=x=>{d.r[d.i]=x;d.i++;d.run=0;d.q=d.i<d.pl.length?'ready':'show';render()};
+  if(d.q==='ready')ui(c,`${top_()}<main><div class="mid"><p>Passa il telefono a</p><h2>${nm(me)}</h2><div class="big">${dis?'🖍️':'🤨'}</div><p>${dis?'Hai 30 secondi per disegnare. Vietate lettere e numeri.':'Guarda il disegno e scrivi cosa vedi.'} Nessuno sbirci.</p></div></main><footer><button class="btn" data-a="go">Sono io</button></footer>`,{go(){d.q='run';d.run=1;render()}});
+  else if(d.q==='run'&&dis){
+    const S0=[];let cur=null,left=30;const end=Date.now()+30000;
+    ui(c,`${top_()}<main><div style="display:flex;justify-content:space-between;gap:12px"><h3>${esc(prev?prev.w:d.t)}</h3><h3 id="t">30</h3></div>${this.svg([],'id="cv"')}</main><footer><div class="row"><button class="btn w" data-a="u">Annulla</button><button class="btn" data-a="ok">Finito</button></div></footer>`,
+    {u(){S0.pop();const l=$('#cv').lastElementChild;l&&l.remove()},ok(){if(!S0.length)return toast('Almeno una riga, dai');avanti({s:S0})}});
+    const cv=$('#cv'),pt=e=>{const b=cv.getBoundingClientRect();return[Math.round((e.clientX-b.left)/b.width*300),Math.round((e.clientY-b.top)/b.height*300)]};
+    let id=null;
+    on(cv,'pointerdown',e=>{e.preventDefault();if(id!==null)return;id=e.pointerId;const[x,y]=pt(e);cur=[x,y,x+1,y];S0.push(cur);cv.insertAdjacentHTML('beforeend','<polyline/>');cv.lastElementChild.setAttribute('points',cur.join(' '))});
+    on(window,'pointermove',e=>{if(e.pointerId!==id||!cur)return;const[x,y]=pt(e),n=cur.length;if(Math.hypot(x-cur[n-2],y-cur[n-1])<3)return;cur.push(x,y);cv.lastElementChild&&cv.lastElementChild.setAttribute('points',cur.join(' '))});
+    const up=e=>{if(e.pointerId===id){id=null;cur=null}};on(window,'pointerup',up);on(window,'pointercancel',up);
+    on(cv,'touchmove',e=>e.preventDefault(),{passive:false});
+    every(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));if(s!==left){left=s;$('#t').textContent=s;if(s<6)sfx.tick()}if(!s){sfx.no();vib(300);avanti({s:S0})}},150);
+  }else if(d.q==='run'){
+    ui(c,`${top_()}<main><h3>Che cazzo è?</h3><form id="f" class="row"><input id="w" maxlength="45" placeholder="Secondo me è…" autocomplete="off" enterkeyhint="done" aria-label="Cosa vedi"><button class="btn" style="flex:0 0 74px">OK</button></form>${this.svg(prev.s)}</main>`);
+    $('#f').onsubmit=e=>{e.preventDefault();const w=$('#w').value.trim();if(!w)return toast('Scrivi qualcosa, anche una cazzata');$('#w').blur();avanti({w})};
+  }else if(d.q==='show')ui(c,`${top_()}<main><div class="card"><p>Era partito tutto da</p><h3>${d.t}</h3></div>${d.r.map((r,i)=>`<p style="text-align:center"><b>${nm(d.pl[i])}</b> ${r.s?'ha disegnato':'ci ha visto'}</p>${r.s?this.svg(r.s):`<div class="card"><h3>${esc(r.w)}</h3></div>`}`).join('')}<p style="text-align:center">Fine del museo degli orrori.</p></main><footer><button class="btn" data-a="v">Di chi è la colpa?</button></footer>`,{v(){d.q='vote';render()}});
+  else pick(c,'Chi ha rovinato tutto?','Al 3 indicate il colpevole.',v=>lose([v],`Era “${d.t}”. Il gruppo ha trovato il colpevole.`));
+}};
 /* ==NUOVI== */
 /* ================= AVVIO ================= */
 /* dopo una ricarica le fasi a tempo ripartono dall'inizio del turno */
